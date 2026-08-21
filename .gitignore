@@ -1,0 +1,39 @@
+# Modèles et poids (trop lourds pour GitHub)
+models/
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.gguf
+
+# Données et sorties
+data/
+logs/
+outputs/
+concepts/
+analyse_conc/
+*.csv
+*.json
+*.jsonl
+*.parquet
+*.sh
+*.yaml
+*.png
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Environnements virtuels
+venv/
+.venv/
+env/
+
+# Fichiers système / éditeur
+.DS_Store
+.vscode/
+.idea/
+EOF
