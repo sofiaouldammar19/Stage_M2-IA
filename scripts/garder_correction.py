@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 Réduit un fichier d'annotation multi-modèles à deux colonnes : mot + CORRECTION.
 

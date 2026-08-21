@@ -9,8 +9,6 @@ enrichis par train_count et quartile_position comptés directement sur le corpus
 d'apprentissage passé en argument.
 Produit également un CSV des couples (concept_ref, concept_hyp) observés en
 substitution, matière première de la matrice de confusion.
-La segmentation BIO et le comptage des opérations reproduisent à l'identique
-cer.cpp (Ghannay), afin que le CER par concept soit réconciliable avec le CER global.
 """
 
 import argparse
