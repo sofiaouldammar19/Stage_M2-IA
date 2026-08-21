@@ -174,16 +174,6 @@ def construire_matrice(profils, paires, split, concepts):
 def verifier_matrice(matrice, profils, split, nom):
     """
     Contrôle que la matrice reproduit exactement les compteurs dont elle est issue.
-
-    Trois vérifications indépendantes. La première confronte les deux fichiers
-    sources entre eux : le total des couples de substitution partant d'un concept
-    doit égaler le compteur sub de son profil, sinon les deux csv ne décrivent pas
-    la même évaluation. La deuxième vérifie que la somme d'une ligne redonne
-    total_ref, ce qui garantit qu'aucune occurrence de référence n'a été perdue ni
-    dupliquée. La troisième recompose le CER global depuis la matrice seule : la
-    somme de toutes les cellules hors diagonale rapportée à total_ref doit
-    reproduire le CER affiché par error_profiling, faute de quoi la matrice n'est
-    pas réconciliable avec la métrique de référence et rien ne peut en être conclu.
     """
     indexe = profils.set_index("concept")
     anomalies = []
@@ -219,12 +209,6 @@ def verifier_matrice(matrice, profils, split, nom):
 def matrices_en_long(matrices, split, baseline, augmentes):
     """
     Convertit les matrices en une table longue, une ligne par cellule non nulle.
-
-    La matrice est un objet creux : soixante-dix-sept concepts font près de six
-    mille cellules dont l'immense majorité vaut zéro. La table longue ne conserve
-    que les cellules où quelque chose se passe dans au moins une condition, et
-    place les quatre conditions côte à côte, ce qui rend directement lisible
-    l'évolution d'une confusion donnée à travers les tailles de corpus.
     """
     conditions = [baseline] + augmentes
     lignes = []
@@ -267,11 +251,6 @@ def matrices_en_long(matrices, split, baseline, augmentes):
 def ordonner_concepts(concepts):
     """
     Range les concepts par catégorie puis par ordre alphabétique, ø en dernier.
-
-    Le calcul de la matrice reste individuel : chaque concept a sa propre ligne et
-    sa propre colonne, aucun regroupement n'est opéré. L'ordre ne sert qu'à
-    l'affichage, mais il est ce qui rend visible d'un coup d'œil un bloc entier de
-    concepts non ciblés qui se met à céder des occurrences aux concepts ciblés.
     """
     ordonnes = []
     for categorie in ORDRE_CATEGORIES:
@@ -283,23 +262,6 @@ def ordonner_concepts(concepts):
 def tracer_matrice_delta(delta, modele, split, dossier):
     """
     Trace la matrice des écarts en palette divergente centrée sur zéro.
-
-    Chaque cellule compte un écart entre le modèle augmenté et la baseline, mais
-    ce que la cellule compte change selon sa position, et la couleur ne s'y lit
-    donc pas de la même façon partout. Les cellules hors diagonale, la colonne des
-    deletions et la ligne des insertions comptent des erreurs : le rouge y marque
-    une erreur créée par l'augmentation. La diagonale, elle, compte les
-    prédictions correctes : le rouge y marque un gain. Le titre porte les deux
-    lectures, sans quoi la diagonale serait interprétée à contresens.
-
-    La soustraction cellule à cellule est légitime parce que le corpus
-    d'évaluation est identique dans les deux conditions : seul le corpus
-    d'apprentissage change, donc chaque cellule compare bien les mêmes occurrences
-    de référence.
-
-    Seuls les concepts dont la ligne ou la colonne bouge sont affichés : les
-    autres n'apporteraient que des lignes blanches et rendraient la figure
-    illisible sans rien ajouter.
     """
     actifs = [c for c in delta.index
               if delta.loc[c].abs().sum() > 0 or delta[c].abs().sum() > 0]

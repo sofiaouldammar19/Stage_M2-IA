@@ -1,4 +1,3 @@
-cat > README.md << 'EOF'
 # stage_llm
 
 Projet de stage de fin d'études sur les modèles de langage (LLM) : génération, fine-tuning et évaluation.

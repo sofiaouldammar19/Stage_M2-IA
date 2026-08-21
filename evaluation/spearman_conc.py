@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 Analyse de corrélation entre variation d'occurrences d'apprentissage et
 variation de CER, par concept, sur les corpus augmentés 2k/5k/10k.

@@ -62,10 +62,6 @@ TO_REVIEW = {
 def normaliser_quartile(valeur):
     """
     Harmonise le format des quartiles.
-
-    Les fichiers 5k et 10k stockent 'Q1'..'Q4', la baseline et le 2k stockent 1..4.
-    Sans harmonisation, une colonne fusionnée mélangerait chaînes et entiers et
-    tout filtrage ultérieur serait faux. On retient le format numérique.
     """
     if pd.isna(valeur):
         return np.nan
@@ -81,11 +77,6 @@ def normaliser_quartile(valeur):
 def verifier_invariant_dsi(chemin_2k):
     """
     Vérifie CER_raw == (del + sub + ins) / total_ref sur le fichier 2k.
-
-    C'est le seul fichier portant la décomposition D/S/I, donc le seul où
-    l'invariant du CER est vérifiable. Une violation signale une cellule
-    corrompue : le CER stocké et les compteurs ne racontent pas la même histoire,
-    et il faut trancher lequel des deux est faux avant d'utiliser le fichier.
     """
     df = pd.read_csv(chemin_2k)
     anomalies = []
@@ -147,12 +138,6 @@ def charger_profil(chemin, condition):
 def corriger_train_count_absent(df):
     """
     Remplace les train_count manquants par 0.
-
-    Un train_count vide ne veut pas dire « valeur inconnue » mais « concept jamais
-    présent dans le corpus d'apprentissage » : le script de comptage amont n'émet
-    pas de ligne pour un concept absent. Laisser le NaN propage l'absence à tous
-    les deltas et fait disparaître de l'analyse les concepts UNSEEN, c'est-à-dire
-    précisément la cible de la stratégie d'augmentation.
     """
     for condition in CONDITIONS:
         colonne = f"train_count_{condition}"
@@ -166,16 +151,6 @@ def corriger_train_count_absent(df):
 def verifier_total_ref(df):
     """
     Contrôle que total_ref est identique dans les quatre conditions.
-
-    Les corpus dev et test ne changent pas entre conditions : seul le corpus
-    d'apprentissage varie. Le nombre d'occurrences d'un concept dans la référence
-    d'évaluation doit donc être strictement constant. Une divergence signifierait
-    que les fichiers ne portent pas sur le même corpus d'évaluation, et aucune
-    comparaison de CER ne serait légitime.
-
-    NaN et 0 sont traités comme équivalents : les deux signifient « aucune
-    occurrence dans la référence », le NaN venant simplement d'une version du
-    script amont qui n'émettait pas de ligne dans ce cas.
     """
     for split in SPLITS:
         colonnes = [f"total_ref_{split}_{c}" for c in CONDITIONS]
@@ -191,11 +166,6 @@ def verifier_total_ref(df):
 def verifier_monotonie(df):
     """
     Contrôle que train_count ne décroît pas de baseline vers 2k, 5k puis 10k.
-
-    L'augmentation ne fait qu'ajouter des phrases au corpus d'apprentissage : le
-    nombre d'occurrences d'un concept ne peut donc que croître ou stagner. Une
-    décroissance signalerait qu'un fichier source a été apparié à la mauvaise
-    condition.
     """
     for precedent, suivant in zip(CONDITIONS[:-1], CONDITIONS[1:]):
         masque = df[f"train_count_{suivant}"] < df[f"train_count_{precedent}"]
@@ -209,18 +179,6 @@ def verifier_monotonie(df):
 def calculer_deltas(df):
     """
     Calcule les variations d'occurrences et de CER par rapport à la baseline.
-
-    Convention de signe, identique pour les deux familles : augmenté moins
-    baseline. Un delta_CER positif signifie donc plus d'erreurs qu'en baseline,
-    c'est-à-dire une dégradation.
-
-    Le delta relatif divise par (train_count_baseline + 1). Le delta absolu seul
-    confond « combien d'occurrences ont été ajoutées » et « à quel point le
-    concept était déjà fréquent » : +200 occurrences sur un concept qui en avait
-    3000 est du bruit, +200 sur un concept qui en avait 2 change sa nature. Comme
-    les concepts ciblés sont par construction les plus rares, ce confondant est
-    corrélé au groupe. Le +1 permet de traiter les concepts UNSEEN, dont le
-    train_count baseline vaut 0.
     """
     for taille in TAILLES:
         df[f"delta_train_count_{taille}"] = (
@@ -239,10 +197,6 @@ def calculer_deltas(df):
 def ajouter_categories(df, unseen, to_review):
     """
     Ajoute les colonnes categorie et groupe_regression.
-
-    categorie distingue les trois familles de concepts pour l'affichage,
-    groupe_regression regroupe les deux familles ciblées pour le calcul des
-    corrélations, qui a besoin d'au moins deux observations par groupe.
     """
     chevauchement = unseen & to_review
     if chevauchement:

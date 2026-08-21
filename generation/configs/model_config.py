@@ -12,26 +12,26 @@ de génération — la taille cible est passée via --size en argument CLI.
 MODELS = {
     "llama70b": {
         "name"           : "LLaMA-3.1-70B-Instruct",
-        "path"           : "/data/coros4/souldammar/models/Llama-3.1-70B-Instruct",
+        "path"           : "chemin/Llama-3.1-70B-Instruct",
         "batch_size"     : 16,
         "max_new_tokens" : 3072,
         # Chargé en NF4 4-bit dans text_generation.py (use_4bit = model_key == "llama70b")
     },
     "llama8b": {
         "name"           : "LLaMA-3.1-8B-Instruct",
-        "path"           : "/data/coros4/souldammar/models/Llama-3.1-8B-Instruct",
+        "path"           : "chemin/Llama-3.1-8B-Instruct",
         "batch_size"     : 16,
         "max_new_tokens" : 4096,
     },
     "mistral": {
         "name"           : "Mistral-7B-Instruct-v0.3",
-        "path"           : "/data/coros4/souldammar/models/Mistral-7B-Instruct-v0.3",
+        "path"           : "chemin/Mistral-7B-Instruct-v0.3",
         "batch_size"     : 16,
         "max_new_tokens" : 4096,
     },
     "qwen": {
         "name"           : "Qwen3-8B",
-        "path"           : "/data/coros4/souldammar/models/Qwen3-8B",
+        "path"           : "chemin/Qwen3-8B",
         "batch_size"     : 16,
         "max_new_tokens" : 4096,
         # enable_thinking=False appliqué dans text_generation.py pour désactiver le CoT interne
