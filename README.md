@@ -67,7 +67,7 @@ Concept Error Rate (lower is better) and F1 (higher is better), in %.
 
 - Active learning **improves both models** over their baselines, in CER and F1,
   on dev and test.
-- **CamV2MedPhActivLr is the best model** (test CER 6.90 %, test F1 89.82 %).
+- **CamV2MedPhActivLr is the best model** (test CER 6.90, test F1 89.82 %).
 - The gain concentrates on **targeted concepts** (unseen / to-review); already
   well-learned concepts stay stable.
 - **Unseen concepts** (`nom-client`, `localisation-pays`, `nombre-restaurant`,
