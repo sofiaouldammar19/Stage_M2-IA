@@ -29,35 +29,15 @@ Each folder groups scripts by role (a `.py` and its `.sh` SLURM launcher share
 the same name). Only key entry points are listed; see the tree on GitHub for the
 full contents.
 
-├── generation/ # Candidate-sentence generation with LLMs
-│ ├── text_generation.py # generation driver
-│ ├── job_llama70b.sh # LLaMA 70B generation job (also mistral/qwen/llama8b)
-│ └── llm_judge.py # LLM-as-judge filtering of candidates
-├── training/ # Fine-tuning of CamemBERT, CamemBERTav2 and the LLMs
-│ ├── fine_tune_camemb_base.py # fine-tune CamemBERT v1
-│ ├── fine_tune_camemb_v2.py # fine-tune CamemBERTav2
-│ ├── llm_fine_tune_causal.py # fine-tune the causal LLM
-│ ├── active_learning.py # active-learning loop
-│ └── inf_model.py # model inference / prediction
-├── scripts/ # Data prep, concept profiling and profile merging
-│ ├── error_profiling.py # per-concept CER from dev/test predictions
-│ ├── fusion_profils_erreur.py # baseline/augmented merge, delta CER & counts
-│ ├── concept_aug_priority.py # ranks concepts to prioritise for augmentation
-│ ├── text_to_conll.py # converts generated text to CoNLL
-│ └── garder_correction.py # keeps manually corrected annotations
-├── evaluation/ # All evaluation scripts (CER, F1, similarity, etc.)
-│ ├── cer_wer.py / metrics.py # CER / WER and global metrics
-│ ├── f1_per_concept.py # per-concept F1
-│ ├── delta_cer_graphe.py # per-concept delta-CER plots (dev / test)
-│ ├── matrice_confusion.py # concept confusion matrix
-│ ├── spearman_conc.py # dose/CER Spearman analysis
-│ └── cosine_sim.py # embedding similarity of generated text
-├── concepts/ # Error-profile CSVs and merged results
-├── data/ # MEDIA corpus + annotated/corrected sentences (not versioned)
-├── models/ # Model weights (not versioned)
-├── logs/ # Run logs (not versioned)
-├── requirements_env_full_ft.txt # pip dependencies (fine-tuning env)
-└── env_full_ft.yml # full conda environment
+- `generation/` — candidate-sentence generation with LLMs (LLaMA 70B, Mistral, Qwen, LLaMA 8B) and LLM-as-judge filtering
+- `training/` — fine-tuning of CamemBERT v1, CamemBERTav2 and the causal LLMs, plus the active-learning loop and model inference
+- `scripts/` — data preparation, concept error profiling and baseline/augmented profile merging
+- `evaluation/` — all evaluation scripts: CER / WER, per-concept F1, confusion matrix, Spearman analysis, embedding similarity, delta-CER plots
+- `concepts/` — error-profile CSVs and merged results
+- `data/` — MEDIA corpus and annotated/corrected sentences (not versioned)
+- `models/` — model weights (not versioned)
+- `logs/` — run logs (not versioned)
+- `requirements_env_full_ft.txt` — pip and conda environments
 
 
 ## Models
