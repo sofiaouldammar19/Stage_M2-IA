@@ -12,42 +12,60 @@ rather than through unchecked synthetic data. Performance is measured with the
 
 ## Method
 
-The pipeline follows an active-learning loop that guarantees the quality of the
-annotations added to the training set:
-
-1. **Generation** — candidate sentences are generated with **LLaMA 70B** to cover
-   under-represented concepts.
-2. **Automatic pre-annotation** — the candidates are labelled by the **original
-   models** (trained on MEDIA only).
-3. **Manual correction** — these pre-annotations are reviewed and corrected by
-   hand, yielding reliable, targeted examples for the weak concepts.
-4. **Re-training (fine-tuning)** — the models are fine-tuned on MEDIA + the
-   corrected sentences, producing the augmented models.
-5. **Per-concept evaluation** — CER profiling per concept, baseline/augmented
-   merge, and delta-CER plots.
+1. **Generation** — candidate sentences generated with **LLaMA 70B** (and other
+   LLMs) to cover under-represented concepts.
+2. **Automatic pre-annotation** — candidates labelled by the **original models**
+   (trained on MEDIA only).
+3. **Manual correction** — pre-annotations reviewed and corrected by hand,
+   yielding reliable, targeted examples for the weak concepts.
+4. **Re-training (fine-tuning)** — models fine-tuned on MEDIA + corrected
+   sentences, producing the augmented models.
+5. **Per-concept evaluation** — CER / F1 profiling, baseline/augmented merge,
+   and delta-CER plots.
 
 ## Repository structure
 
-├── generation/ # LLaMA 70B candidate generation
-├── training/ # Fine-tuning of CamemBERT / CamemBERTav2
-├── scripts/
-│ ├── error_profiling.py # Per-concept CER from dev/test predictions
-│ └── fusion_profils_erreur.py # Baseline/augmented merge, delta CER & counts
-├── evaluation/
-│ └── delta_cer_graphe.py # Per-concept delta-CER plots (dev / test)
+Each folder groups scripts by role (a `.py` and its `.sh` SLURM launcher share
+the same name). Only key entry points are listed; see the tree on GitHub for the
+full contents.
+
+├── generation/ # Candidate-sentence generation with LLMs
+│ ├── text_generation.py # generation driver
+│ ├── job_llama70b.sh # LLaMA 70B generation job (also mistral/qwen/llama8b)
+│ └── llm_judge.py # LLM-as-judge filtering of candidates
+├── training/ # Fine-tuning of CamemBERT, CamemBERTav2 and the LLMs
+│ ├── fine_tune_camemb_base.py # fine-tune CamemBERT v1
+│ ├── fine_tune_camemb_v2.py # fine-tune CamemBERTav2
+│ ├── llm_fine_tune_causal.py # fine-tune the causal LLM
+│ ├── active_learning.py # active-learning loop
+│ └── inf_model.py # model inference / prediction
+├── scripts/ # Data prep, concept profiling and profile merging
+│ ├── error_profiling.py # per-concept CER from dev/test predictions
+│ ├── fusion_profils_erreur.py # baseline/augmented merge, delta CER & counts
+│ ├── concept_aug_priority.py # ranks concepts to prioritise for augmentation
+│ ├── text_to_conll.py # converts generated text to CoNLL
+│ └── garder_correction.py # keeps manually corrected annotations
+├── evaluation/ # All evaluation scripts (CER, F1, similarity, etc.)
+│ ├── cer_wer.py / metrics.py # CER / WER and global metrics
+│ ├── f1_per_concept.py # per-concept F1
+│ ├── delta_cer_graphe.py # per-concept delta-CER plots (dev / test)
+│ ├── matrice_confusion.py # concept confusion matrix
+│ ├── spearman_conc.py # dose/CER Spearman analysis
+│ └── cosine_sim.py # embedding similarity of generated text
 ├── concepts/ # Error-profile CSVs and merged results
-├── analyse_conc/ # Concept-level analyses
-├── data/ # MEDIA corpus, annotated/corrected sentences (not versioned)
+├── data/ # MEDIA corpus + annotated/corrected sentences (not versioned)
 ├── models/ # Model weights (not versioned)
 ├── logs/ # Run logs (not versioned)
-├── requirements_env_full_ft.txt
+├── requirements_env_full_ft.txt # pip dependencies (fine-tuning env)
+└── env_full_ft.yml # full conda environment
+
 
 ## Models
 
-Two base-model families, each in an original version (trained on MEDIA only) and
-an augmented version (trained on MEDIA + corrected sentences). Both augmented
-models share the same enriched corpus (`train_ph_activ_lr.conll`), allowing a
-fair, equal-dose comparison between the two base models.
+Two base-model families, each with an original version (MEDIA only) and an
+augmented version (MEDIA + corrected sentences). Both augmented models share the
+same enriched corpus (`train_ph_activ_lr.conll`) for a fair, equal-dose
+comparison.
 
 | Family        | Base model    | Baseline (MEDIA only) | Augmented (active learning) |
 |---------------|---------------|-----------------------|-----------------------------|
@@ -75,9 +93,9 @@ Concept Error Rate (lower is better) and F1 (higher is better), in %.
 - **Unseen concepts** (`nom-client`, `localisation-pays`, `nombre-restaurant`,
   `sejour-nbLitBebe`) improve the most.
 - **CamemBERTav2 is more stable than CamemBERT v1**: comparable gains without the
-  strong degradations seen on v1 (on both dev and test).
-- Caveat: the most extreme per-concept variations involve concepts with very low
-  support (< 5 occurrences) and should be read with caution.
+  strong degradations seen on v1.
+- Caveat: extreme per-concept variations involve concepts with very low support
+  (< 5 occurrences) and should be read with caution.
 
 ## Installation
 
