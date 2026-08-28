@@ -59,15 +59,41 @@ Concept Error Rate (lower is better) and F1 (higher is better), in %.
 | Model                             | CER test | F1 test | CER dev | F1 dev  |
 |-----------------------------------|----------|---------|---------|---------|
 | CameMedia (baseline v1)           | 7.65     | 89.34   | 8.88    | 89.42   |
-| camembertav2 (baseline v2)        | 7.81     | 89.05   | 8.52    | 88.98   |
+| CameMediaV2 (baseline v2)        | 7.81     | 89.05   | 8.52    | 88.98   |
 | CamMedPhActivLr (augmented v1)    | 7.49     | 89.43   | 8.16    | 89.29   |
 | **CamV2MedPhActivLr (augmented v2)** | **6.90** | **89.82** | 8.19 | **89.77** |
+
+**Best model: CamV2MedPhActivLr** (augmented CamemBERTav2), with a test CER of
+**6.90** and a test F1 of **89.82 %**.
+
+### Comparison with published results
+
+Our results compare favourably with the reference benchmark on MEDIA reported by
+Cattan et al. (2021):
+
+| Model (Cattan et al., 2021)       | F1   | CER  |
+|-----------------------------------|------|------|
+| FlauBERT base                     | 89.0 | 8.1  |
+| CamemBERT large (CCNet 135 Gb)    | 89.2 | 7.8  |
+| CamemBERT base (CCNet 135 Gb)     | 89.9 | 7.5  |
+
+Our best model (CamV2MedPhActivLr, test CER **6.90**) achieves a **lower CER than
+all three** reference models, including CamemBERT base (7.5). Its F1 (89.82)
+exceeds FlauBERT base and CamemBERT large, and is on par with CamemBERT base
+(89.9). Active learning therefore mainly yields a clear CER reduction at
+comparable F1 — i.e. better concept identification without loss of overall
+quality (assuming a comparable evaluation protocol).
+
+> Reference: O. Cattan, S. Ghannay, C. Servan, S. Rosset. *Benchmarking
+> Transformers-based models on French Spoken Language Understanding tasks*,
+> Interspeech, 2021.
+
 
 **Key findings:**
 
 - Active learning **improves both models** over their baselines, in CER and F1,
   on dev and test.
-- **CamV2MedPhActivLr is the best model** (test CER 6.90, test F1 89.82 %).
+- **CamV2MedPhActivLr is the best model** (test CER 6.9, test F1 89.82 %).
 - The gain concentrates on **targeted concepts** (unseen / to-review); already
   well-learned concepts stay stable.
 - **Unseen concepts** (`nom-client`, `localisation-pays`, `nombre-restaurant`,
